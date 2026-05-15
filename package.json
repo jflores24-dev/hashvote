@@ -1,0 +1,15 @@
+{
+  "name": "hashvote",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:ocr": "npm --workspace services/ocr-backend run dev",
+    "dev:api": "npm --workspace services/api run dev",
+    "dev:prep": "npm --workspace apps/prep-web run dev",
+    "dev:mobile": "npm --workspace apps/mobile-ocr run dev"
+  }
+}
