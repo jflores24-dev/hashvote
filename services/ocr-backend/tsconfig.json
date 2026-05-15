@@ -6,9 +6,8 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": ["node"],
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "types": ["node", "multer"],
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }
