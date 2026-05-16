@@ -19,14 +19,27 @@ const getRecordsFromResponse = (response: unknown): ActaRecord[] => {
   }
 
   if (response && typeof response === "object") {
-    const data = response as { data?: unknown; records?: unknown };
+    const res = response as {
+      data?: unknown;
+      records?: unknown;
+    };
 
-    if (Array.isArray(data.records)) {
-      return data.records as ActaRecord[];
+    if (Array.isArray(res.records)) {
+      return res.records as ActaRecord[];
     }
 
-    if (Array.isArray(data.data)) {
-      return data.data as ActaRecord[];
+    if (Array.isArray(res.data)) {
+      return res.data as ActaRecord[];
+    }
+
+    if (res.data && typeof res.data === "object") {
+      const nestedData = res.data as {
+        records?: unknown;
+      };
+
+      if (Array.isArray(nestedData.records)) {
+        return nestedData.records as ActaRecord[];
+      }
     }
   }
 
@@ -46,7 +59,12 @@ export const Dashboard = () => {
     const loadRecords = async () => {
       try {
         const response = await actasApi.getAllRecords();
+
+        console.log("Respuesta API:", response);
+
         const apiRecords = getRecordsFromResponse(response);
+
+        console.log("Records normalizados:", apiRecords);
 
         setRecords(apiRecords.length > 0 ? apiRecords : dummyActaRecords);
       } catch (error) {
@@ -138,10 +156,7 @@ export const Dashboard = () => {
           ))}
         </div>
 
-        <CandidatosDetail
-          candidate={selectedCandidate}
-          maxVotes={maxVotes}
-        />
+        <CandidatosDetail candidate={selectedCandidate} maxVotes={maxVotes} />
       </section>
     </main>
   );
