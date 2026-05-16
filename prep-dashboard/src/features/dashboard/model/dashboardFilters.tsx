@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from "react";
+
 export const SECCION_TODAS = "TODAS";
 export const MUNICIPIO_TODOS = "TODOS";
 
@@ -9,7 +10,6 @@ interface DashboardFiltersContextValue {
   setSeccion: (value: string) => void;
 }
 
-
 const DashboardFiltersContext =
   createContext<DashboardFiltersContextValue | null>(null);
 
@@ -18,8 +18,8 @@ export const DashboardFiltersProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const [municipio, setMunicipio] = useState("JUAREZ");
-  const [seccion, setSeccion] = useState("456");
+  const [municipio, setMunicipio] = useState(MUNICIPIO_TODOS); // ✅ antes: "JUAREZ"
+  const [seccion, setSeccion] = useState(SECCION_TODAS);        // ✅ antes: "456"
 
   return (
     <DashboardFiltersContext.Provider
@@ -37,12 +37,10 @@ export const DashboardFiltersProvider = ({
 
 export const useDashboardFilters = () => {
   const context = useContext(DashboardFiltersContext);
-
   if (!context) {
     throw new Error(
       "useDashboardFilters debe usarse dentro de DashboardFiltersProvider"
     );
   }
-
   return context;
 };

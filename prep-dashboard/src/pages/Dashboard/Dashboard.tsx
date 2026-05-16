@@ -120,7 +120,8 @@ export const Dashboard = () => {
         percentage,
         chartData: candidate.chartData.map((item) => ({
           ...item,
-          votes: item.name === "En la entidad" ? votes : 0,
+          // ✅ antes: item.name === "En la entidad" ? votes : 0
+          votes: item.name === "En la entidad" ? votes : item.votes,
         })),
       };
     });
@@ -137,15 +138,15 @@ export const Dashboard = () => {
   );
 
   return (
-    <main className="p-6">
+    <div className="min-w-0">
       <ProgressCards
         totalVotes={totalVotes}
         capturedRecords={filteredRecords.length}
         totalRecords={totalRecordsByFilter || records.length || 1}
       />
 
-      <section className="mt-6 grid grid-cols-[380px_1fr] gap-6">
-        <div className="space-y-3">
+      <section className="mt-6 grid w-full min-w-0 grid-cols-[380px_minmax(0,1fr)] gap-6">
+        <div className="min-w-0 space-y-3">
           {candidatesWithRealVotes.map((candidate) => (
             <CandidatosCard
               key={candidate.id}
@@ -156,8 +157,10 @@ export const Dashboard = () => {
           ))}
         </div>
 
-        <CandidatosDetail candidate={selectedCandidate} maxVotes={maxVotes} />
+        <div className="min-w-0">
+          <CandidatosDetail candidate={selectedCandidate} maxVotes={maxVotes} />
+        </div>
       </section>
-    </main>
+    </div>
   );
 };
