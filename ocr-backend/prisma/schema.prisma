@@ -26,4 +26,5 @@ model Record {
   movimientoCiudadano Int     @map("movimiento_ciudadano")
   noRegistrados       Int     @map("candidatos_no_registrados")
   nulos               Int     @map("votos_nulos")
+  total               Int
 }
