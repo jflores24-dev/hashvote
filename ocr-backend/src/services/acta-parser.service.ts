@@ -1,51 +1,85 @@
 interface PartyResult {
-    party: string;
-    votes: number;
+  party: string;
+  votes: number;
 }
 
-interface ParsedActa {
-    seccion: string | null;
-    casilla: string | null;
-    municipio: string | null;
-    result: PartyResult[];
-    votosNulos: number | null;
-    total: number | null;
+export interface ParsedActa {
+  seccion: string;
+  casilla: string;
+  municipio: string;
+  results: PartyResult[];
+  noRegistrados: number;
+  votosNulos: number;
+  total: number;
+  rawText: string;
 }
 
-const extractTextValue = (text: string, regex: RegExp): string | null => {
-    const match = text.match(regex);
-    return match?.[1].trim() ?? null;
-}
+const normalizeText = (text: string): string => {
+  return text
+    .replace(/\r/g, "")
+    .replace(/[ÁÀ]/g, "A")
+    .replace(/[ÉÈ]/g, "E")
+    .replace(/[ÍÌ]/g, "I")
+    .replace(/[ÓÒ]/g, "O")
+    .replace(/[ÚÙ]/g, "U")
+    .toUpperCase();
+};
 
-const extractNumberValue = (text: string, regex: RegExp): number | null => {
-    const value = extractTextValue(text, regex);
-    return value ? Number(value) : null;
-}
+const extractTextValue = (text: string, regex: RegExp): string => {
+  const match = text.match(regex);
 
-const parsePartyResults = (text: string): PartyResult[] => {
-    const parties = ["MORENA", "PAN", "PRI", "MC", "PT", "PRD"];
+  if (!match) return "";
 
-    return parties.map((party) => {
-        const regex = new RegExp(`${party}\\s+(\\d+)`, "i");
-        const votes = extractNumberValue(text, regex);
+  return match[1].trim();
+};
 
-        if (votes === null) return null;
+const extractNumberValue = (text: string, regex: RegExp): number => {
+  const value = extractTextValue(text, regex);
 
-        return {
-            party,
-            votes,
-        };
-    })
-    .filter((result): result is PartyResult => result !== null);
-}
+  if (!value) return 0;
+
+  const digits = value.replace(/\D/g, "");
+
+  return digits ? Number(digits) : 0;
+};
+
+const extractPartyVotes = (text: string, party: string): PartyResult => {
+  const escapedParty = party.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`^${escapedParty}\\s+(\\d+)`, "im");
+
+  const votes = extractNumberValue(text, regex);
+
+  return {
+    party,
+    votes,
+  };
+};
 
 export const parseActaText = (text: string): ParsedActa => {
-    return {
-        seccion: extractTextValue(text, /SECCI[OÓ]N\s+(\d+)/i),
-        casilla: extractTextValue(text, /CASILLA\s+([A-Z0-9]+)/i),
-        municipio: extractTextValue(text, /MUNICIPIO\s+([A-ZÁÉÍÓÚÑ\s]+)/i),
-        result: parsePartyResults(text),
-        votosNulos: extractNumberValue(text, /VOTOS\s+NULOS\s+(\d+)/i),
-        total: extractNumberValue(text, /TOTAL\s+(\d+)/i)
-    };
-}
+  const normalized = normalizeText(text);
+
+  const parties = [
+    "PAN",
+    "PRI",
+    "PRD",
+    "VERDE",
+    "MORENA",
+    "MOVIMIENTO CIUDADANO",
+  ];
+
+  const results = parties.map((party) => extractPartyVotes(normalized, party));
+
+  return {
+    seccion: extractTextValue(normalized, /SECCION\s+(\d+)/i),
+    casilla: extractTextValue(normalized, /CASILLA\s+([A-Z0-9]+)/i),
+    municipio: extractTextValue(normalized, /MUNICIPIO\s+([A-Z]+)/i),
+    results,
+    noRegistrados: extractNumberValue(
+      normalized,
+      /CANDIDATOS\/AS\s+NO\s+REGISTRADOS\/AS\s+(\d+)/i,
+    ),
+    votosNulos: extractNumberValue(normalized, /VOTOS\s+NULOS\s+(\d+)/i),
+    total: extractNumberValue(normalized, /TOTAL\s+(\d+)/i),
+    rawText: text,
+  };
+};
