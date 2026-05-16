@@ -1,5 +1,5 @@
 export interface ActaRecord {
-  id?: string;
+  id?: number | string;
   success: boolean;
   seccion: string;
   casilla: string;

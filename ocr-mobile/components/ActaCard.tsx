@@ -220,7 +220,7 @@ export function ActaCard({ item, onRetry, onRemove }: ActaCardProps) {
 
                         <View style={styles.footerStat}>
                             <Text variant="labelSmall" style={styles.footerLabel}>
-                                No registrados
+                                Otros
                             </Text>
 
                             <Text variant="titleMedium" style={styles.footerValue}>
