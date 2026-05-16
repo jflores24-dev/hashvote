@@ -1,10 +1,6 @@
 import type { ActaRecord } from "@/entities/actas";
 
-import { actasApi } from "@/entities/actas";
-
-const data = await actasApi.getAllRecords();
-
-export const dummyActaRecords: ActaRecord[] = data.data;
+export const dummyActaRecords: ActaRecord[] = [];
 
 /*
 export const dummyActaRecords: ActaRecord[] = [
