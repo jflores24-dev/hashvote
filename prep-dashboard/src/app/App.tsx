@@ -1,5 +1,10 @@
+import { DashboardFiltersProvider } from "@/features/dashboard/model/dashboardFilters";
 import { AppRouter } from "./router/AppRouter";
 
 export const App = () => {
-  return <AppRouter />;
+  return (
+    <DashboardFiltersProvider>
+      <AppRouter />
+    </DashboardFiltersProvider>
+  );
 };
