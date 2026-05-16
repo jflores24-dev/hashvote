@@ -5,3 +5,4 @@ eng.traineddata
 src/uploads/
 src/uploads/
 src/preprocessed/
+/src/generated/prisma
