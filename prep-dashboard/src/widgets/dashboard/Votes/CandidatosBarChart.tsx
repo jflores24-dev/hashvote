@@ -20,10 +20,13 @@ export const CandidatosBarChart = ({
   maxVotes,
 }: CandidatosBarChartProps) => {
   return (
-    <div className="h-[390px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 30, right: 10, left: 10, bottom: 0 }}>
-          <CartesianGrid vertical={false} strokeDasharray="0" stroke="#E7E5E4" />
+    <div className="h-[390px] min-h-[390px] w-full min-w-[260px]">
+      <ResponsiveContainer width="100%" height={390}>
+        <BarChart
+          data={data}
+          margin={{ top: 30, right: 10, left: 10, bottom: 0 }}
+        >
+          <CartesianGrid vertical={false} stroke="#E7E5E4" />
 
           <XAxis
             dataKey="name"
@@ -32,18 +35,13 @@ export const CandidatosBarChart = ({
             tick={{ fontSize: 13, fontWeight: 700, fill: "#1C1917" }}
           />
 
-          <YAxis
-            hide
-            type="number"
-            domain={[0, maxVotes]}
-            allowDataOverflow
-          />
+          <YAxis hide type="number" domain={[0, maxVotes]} />
 
           <Bar dataKey="votes" fill="#5A57BD" radius={[2, 2, 0, 0]}>
             <LabelList
               dataKey="votes"
               position="top"
-              formatter={(value) => Number(value).toLocaleString("es-MX")}              
+              formatter={(value) => Number(value).toLocaleString("es-MX")}
               style={{
                 fontSize: 14,
                 fontWeight: 700,

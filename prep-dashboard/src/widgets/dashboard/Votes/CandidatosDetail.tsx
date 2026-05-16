@@ -11,16 +11,18 @@ export const CandidatosDetail = ({
   maxVotes,
 }: CandidatosDetailProps) => {
   return (
-    <div className="relative grid min-w-0 grid-cols-1 items-end xl:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="relative flex h-full min-h-[520px] items-end justify-center overflow-hidden">
+    <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_280px] items-end">
+      <div className="relative flex min-h-[520px] min-w-0 items-end justify-center overflow-hidden">
         <img
           src={candidate.fullImage}
           alt={candidate.name}
-          className={`${candidate.fullImageSize ?? "max-h-[620px] max-w-[420px]"} w-auto object-contain`}
+          className={`${candidate.fullImageSize ?? "max-h-[550px] max-w-[420px]"} w-auto object-contain`}
         />
       </div>
 
-      <CandidatosBarChart data={candidate.chartData} maxVotes={maxVotes} />
+      <div className="min-w-0">
+        <CandidatosBarChart data={candidate.chartData} maxVotes={maxVotes} />
+      </div>
     </div>
   );
 };
