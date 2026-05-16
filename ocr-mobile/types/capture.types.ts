@@ -1,6 +1,11 @@
-import { ParsedActa } from './ocr.types';
+import { ActaRecord } from "./ocr.types";
 
-export type CaptureStatus = 'idle' | 'capturing' | 'uploading' | 'success' | 'error';
+export type CaptureStatus =
+  | "idle"
+  | "capturing"
+  | "uploading"
+  | "success"
+  | "error";
 
 export interface CapturedImage {
   id: string;
@@ -8,6 +13,6 @@ export interface CapturedImage {
   timestamp: number;
   status: CaptureStatus;
   errorMessage?: string;
-  ocrResult?: ParsedActa;
+  ocrResult?: ActaRecord;
   isValid?: boolean;
 }

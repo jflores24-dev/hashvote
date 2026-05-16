@@ -21,11 +21,75 @@ interface DatabaseRecordDto {
   total: number;
 }
 
+interface ParsedActaDto {
+  seccion: string;
+  casilla: string;
+  municipio: string;
+  results: {
+    party: string;
+    votes: number;
+  }[];
+  noRegistrados: number;
+  votosNulos: number;
+  total: number;
+}
+
 const getVotesByParty = (
   results: { party: string; votes: number }[],
-  party: string,
+  party: string
 ): number => {
   return results.find((result) => result.party === party)?.votes ?? 0;
+};
+
+const sumVotes = (parsedActa: ParsedActaDto): number => {
+  const partyVotes = parsedActa.results.reduce((sum, item) => {
+    return sum + item.votes;
+  }, 0);
+
+  return partyVotes + parsedActa.noRegistrados + parsedActa.votosNulos;
+};
+
+const looksLikeActa = (parsedActa: ParsedActaDto, rawText: string): boolean => {
+  const votesSum = sumVotes(parsedActa);
+
+  const hasAnyLocationData =
+    parsedActa.seccion.trim().length > 0 ||
+    parsedActa.casilla.trim().length > 0 ||
+    parsedActa.municipio.trim().length > 0;
+
+  const hasAnyPartyVotes = parsedActa.results.some(
+    (result) => result.votes > 0
+  );
+
+  const hasSpecialVotes =
+    parsedActa.noRegistrados > 0 || parsedActa.votosNulos > 0;
+
+  const hasTotal = parsedActa.total > 0;
+
+  const normalizedRawText = rawText.toUpperCase();
+
+  const hasActaKeywords =
+    normalizedRawText.includes("PAN") ||
+    normalizedRawText.includes("PRI") ||
+    normalizedRawText.includes("PRD") ||
+    normalizedRawText.includes("VERDE") ||
+    normalizedRawText.includes("MORENA") ||
+    normalizedRawText.includes("MOVIMIENTO") ||
+    normalizedRawText.includes("CIUDADANO") ||
+    normalizedRawText.includes("TOTAL") ||
+    normalizedRawText.includes("CASILLA") ||
+    normalizedRawText.includes("SECCION") ||
+    normalizedRawText.includes("MUNICIPIO") ||
+    normalizedRawText.includes("NULOS");
+
+  const extractedSomething =
+    hasAnyLocationData ||
+    hasAnyPartyVotes ||
+    hasSpecialVotes ||
+    hasTotal ||
+    votesSum > 0;
+
+  return extractedSomething || hasActaKeywords;
 };
 
 export const getAllRecords = async (req: Request, res: Response) => {
@@ -34,9 +98,13 @@ export const getAllRecords = async (req: Request, res: Response) => {
 
     return res.status(200).json(data);
   } catch (error) {
-    console.error(error);
+    console.error("ERROR GETTING RECORDS:", error);
 
-    return res.status(500).json({ error: error });
+    return res.status(500).json({
+      success: false,
+      message: "Error getting records",
+      error,
+    });
   }
 };
 
@@ -52,10 +120,17 @@ export const processActa = async (req: Request, res: Response) => {
     }
 
     const processedImagePath = await preProcessImage(file.path);
-
     const ocr = await tesseractTextWorker(processedImagePath);
 
     const parsedActa = parseActaText(ocr.text);
+
+    if (!looksLikeActa(parsedActa, ocr.text)) {
+      return res.status(422).json({
+        success: false,
+        message:
+          "La imagen no parece ser un acta válida o el OCR no pudo extraer datos.",
+      });
+    }
 
     const objectToDatabase: DatabaseRecordDto = {
       success: true,
@@ -69,7 +144,7 @@ export const processActa = async (req: Request, res: Response) => {
       morena: getVotesByParty(parsedActa.results, "MORENA"),
       movimientoCiudadano: getVotesByParty(
         parsedActa.results,
-        "MOVIMIENTO CIUDADANO",
+        "MOVIMIENTO CIUDADANO"
       ),
       noRegistrados: parsedActa.noRegistrados,
       nulos: parsedActa.votosNulos,
@@ -83,11 +158,12 @@ export const processActa = async (req: Request, res: Response) => {
       data: savedRecord,
     });
   } catch (error) {
-    console.error(error);
+    console.error("ERROR PROCESSING ACTA:", error);
 
     return res.status(500).json({
       success: false,
       message: "Error processing acta",
+      error,
     });
   }
 };
