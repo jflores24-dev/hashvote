@@ -11,75 +11,117 @@ export interface ParsedActa {
   noRegistrados: number;
   votosNulos: number;
   total: number;
-  rawText: string;
 }
 
 const normalizeText = (text: string): string => {
   return text
+    .toUpperCase()
     .replace(/\r/g, "")
-    .replace(/[ÁÀ]/g, "A")
-    .replace(/[ÉÈ]/g, "E")
-    .replace(/[ÍÌ]/g, "I")
-    .replace(/[ÓÒ]/g, "O")
-    .replace(/[ÚÙ]/g, "U")
-    .toUpperCase();
+    .replace(/[ÁÀÄ]/g, "A")
+    .replace(/[ÉÈË]/g, "E")
+    .replace(/[ÍÌÏ]/g, "I")
+    .replace(/[ÓÒÖ]/g, "O")
+    .replace(/[ÚÙÜ]/g, "U")
+    .replace(/Ñ/g, "N");
 };
 
-const extractTextValue = (text: string, regex: RegExp): string => {
-  const match = text.match(regex);
-
-  if (!match) return "";
-
-  return match[1].trim();
+const getLines = (text: string): string[] => {
+  return normalizeText(text)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 };
 
-const extractNumberValue = (text: string, regex: RegExp): number => {
-  const value = extractTextValue(text, regex);
-
-  if (!value) return 0;
-
-  const digits = value.replace(/\D/g, "");
-
-  return digits ? Number(digits) : 0;
+const findLine = (lines: string[], patterns: RegExp[]): string => {
+  return (
+    lines.find((line) => patterns.some((pattern) => pattern.test(line))) ?? ""
+  );
 };
 
-const extractPartyVotes = (text: string, party: string): PartyResult => {
-  const escapedParty = party.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const regex = new RegExp(`^${escapedParty}\\s+(\\d+)`, "im");
+const getLastNumber = (line: string): number => {
+  const matches = line.match(/\d+/g);
 
-  const votes = extractNumberValue(text, regex);
+  if (!matches || matches.length === 0) {
+    return 0;
+  }
+
+  return Number(matches[matches.length - 1]);
+};
+
+const extractTextAfterLabel = (line: string, label: RegExp): string => {
+  return line
+    .replace(label, "")
+    .replace(/[:.-]/g, "")
+    .trim();
+};
+
+const extractSeccion = (lines: string[]): string => {
+  const line = findLine(lines, [/SECCI[O0]N/, /SECCION/]);
+  const match = line.match(/\d+/);
+
+  return match?.[0] ?? "";
+};
+
+const extractCasilla = (lines: string[]): string => {
+  const line = findLine(lines, [/CASILLA/]);
+  const value = extractTextAfterLabel(line, /CASILLA/);
+
+  return value.split(/\s+/)[0] ?? "";
+};
+
+const extractMunicipio = (lines: string[]): string => {
+  const line = findLine(lines, [/MUNICIPIO/]);
+
+  return extractTextAfterLabel(line, /MUNICIPIO/);
+};
+
+const extractPartyVotes = (
+  lines: string[],
+  party: string,
+  patterns: RegExp[]
+): PartyResult => {
+  const line = findLine(lines, patterns);
 
   return {
     party,
-    votes,
+    votes: getLastNumber(line),
   };
 };
 
 export const parseActaText = (text: string): ParsedActa => {
-  const normalized = normalizeText(text);
-
-  const parties = [
-    "PAN",
-    "PRI",
-    "PRD",
-    "VERDE",
-    "MORENA",
-    "MOVIMIENTO CIUDADANO",
-  ];
-
-  const results = parties.map((party) => extractPartyVotes(normalized, party));
+  const lines = getLines(text);
 
   return {
-    seccion: extractTextValue(normalized, /SECCION\s+(\d+)/i),
-    casilla: extractTextValue(normalized, /CASILLA\s+([A-Z0-9]+)/i),
-    municipio: extractTextValue(normalized, /MUNICIPIO\s+([A-Z]+)/i),
-    results,
-    noRegistrados: extractNumberValue(
-      normalized,
-      /CANDIDATOS\/AS\s+NO\s+REGISTRADOS\/AS\s+(\d+)/i,
+    seccion: extractSeccion(lines),
+    casilla: extractCasilla(lines),
+    municipio: extractMunicipio(lines),
+
+    results: [
+      extractPartyVotes(lines, "PAN", [/^PAN\b/]),
+      extractPartyVotes(lines, "PRI", [/^PRI\b/]),
+      extractPartyVotes(lines, "PRD", [/^PRD\b/, /^PLD\b/]),
+      extractPartyVotes(lines, "VERDE", [/^VERDE\b/, /^PVEM\b/]),
+      extractPartyVotes(lines, "MORENA", [/^MORENA\b/, /^MOZENA\b/]),
+      extractPartyVotes(lines, "MOVIMIENTO CIUDADANO", [
+        /^MOVIMIENTO\s+CIUDADANO\b/,
+        /^MOVIMIENTO.*CIUDADANO\b/,
+        /^MOVIMIENTO\s+CAJOADANO\b/,
+        /^MC\b/,
+      ]),
+    ],
+
+    noRegistrados: getLastNumber(
+      findLine(lines, [
+        /NO\s+REGISTRADOS/,
+        /REGISTRADOS\/AS/,
+        /CANDIDATOS/,
+      ])
     ),
-    votosNulos: extractNumberValue(normalized, /VOTOS\s+NULOS\s+(\d+)/i),
-    total: extractNumberValue(normalized, /TOTAL\s+(\d+)/i),
-    rawText: text,
+
+    votosNulos: getLastNumber(
+      findLine(lines, [/VOTOS\s+NULOS/, /^NULOS\b/, /VOTOS\s+TES/])
+    ),
+
+    total: getLastNumber(findLine(lines, [/^TOTAL\b/])),
   };
 };
