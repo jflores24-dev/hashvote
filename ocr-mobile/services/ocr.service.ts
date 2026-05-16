@@ -19,5 +19,7 @@ export async function uploadImageForOCR(uri: string): Promise<OcrResponse> {
     throw new Error(`Error del servidor: ${response.status}`);
   }
 
-  return response.json();
+  const data = await response.json();
+
+  return data;
 }

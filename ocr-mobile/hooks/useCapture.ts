@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { CameraView } from 'expo-camera';
+
 import { CapturedImage } from '../types/capture.types';
 import { uploadImageForOCR } from '../services/ocr.service';
 import { useCaptureContext } from '../context/CaptureContext';
@@ -42,11 +43,16 @@ export function useCapture() {
       try {
         const response = await uploadImageForOCR(newImage.uri);
         updateImage(newImage.id, 'success', response.data);
-      } catch {
-        updateImage(newImage.id, 'error', undefined, 'Error al enviar el acta');
+      } catch (error) {
+        updateImage(
+          newImage.id,
+          'error',
+          undefined,
+          error instanceof Error ? error.message : 'Error al enviar el acta'
+        );
       }
-    } catch {
-      console.error('Error al tomar la foto');
+    } catch (error) {
+      console.error('Error al tomar la foto', error);
     } finally {
       setIsCapturing(false);
     }

@@ -1,17 +1,17 @@
-import { ParsedActa } from '../types/ocr.types';
+import { ActaRecord } from "../types/ocr.types";
 
-export function validateActa(acta?: ParsedActa): boolean {
+export function validateActa(acta?: ActaRecord): boolean {
   if (!acta) return false;
 
-  if (acta.total === null || acta.total === undefined) {
-    return false;
-  }
+  const sum =
+    acta.pan +
+    acta.pri +
+    acta.prd +
+    acta.verde +
+    acta.morena +
+    acta.movimientoCiudadano +
+    acta.noRegistrados +
+    acta.nulos;
 
-  const votosPartidos = acta.result.reduce((sum, party) => {
-    return sum + party.votes;
-  }, 0);
-
-  const votosNulos = acta.votosNulos ?? 0;
-
-  return votosPartidos + votosNulos === acta.total;
+  return sum === acta.total;
 }

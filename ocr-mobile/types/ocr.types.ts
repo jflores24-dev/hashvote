@@ -1,20 +1,23 @@
-export interface PartyResult {
-  party: string;
-  votes: number;
-}
-
-export interface ParsedActa {
-  seccion: string | null;
-  casilla: string | null;
-  municipio: string | null;
-  result: PartyResult[];
-  votosNulos: number | null;
-  total: number | null;
+export interface ActaRecord {
+  id?: string;
+  success: boolean;
+  seccion: string;
+  casilla: string;
+  municipio: string;
+  pan: number;
+  pri: number;
+  prd: number;
+  verde: number;
+  morena: number;
+  movimientoCiudadano: number;
+  noRegistrados: number;
+  nulos: number;
+  total: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface OcrResponse {
   success: boolean;
-  confidence: number;
-  rawText: string;
-  data: ParsedActa;
+  data: ActaRecord;
 }
