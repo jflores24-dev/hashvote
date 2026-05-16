@@ -1,9 +1,9 @@
-import sharp from "sharp"
+import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
 
 export const preProcessImage = async (imagePath: string): Promise<string> => {
-    const outputDir = path.join(process.cwd(), "/src/proprocessed");
+    const outputDir = path.join(process.cwd(), "src/preprocessed");
 
     await fs.mkdir(outputDir, { recursive: true });
 
@@ -13,6 +13,10 @@ export const preProcessImage = async (imagePath: string): Promise<string> => {
     );
 
     await sharp(imagePath)
+        .resize({
+            width: 1600,
+            withoutEnlargement: false,
+        })
         .grayscale()
         .normalize()
         .sharpen()
@@ -20,4 +24,4 @@ export const preProcessImage = async (imagePath: string): Promise<string> => {
         .toFile(outputPath);
 
     return outputPath;
-}
+};
