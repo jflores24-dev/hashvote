@@ -3,10 +3,19 @@ export interface CandidateChartData {
   votes: number;
 }
 
+export type PartyKey =
+  | "pan"
+  | "pri"
+  | "prd"
+  | "verde"
+  | "morena"
+  | "movimientoCiudadano";
+
 export interface Candidate {
   id: number;
   name: string;
   party: string;
+  partyKey: PartyKey;
   photo: string;
   fullImage: string;
   fullImageSize?: string;
@@ -14,13 +23,14 @@ export interface Candidate {
   percentage: number;
   partyLogos: string[];
   chartData: CandidateChartData[];
-}
+} 
 
 export const candidates: Candidate[] = [
   {
     id: 1,
     name: "Maria Eugenia Campos Galvan",
-    party: "PAN / PRD",
+    party: "PAN",
+    partyKey: "pan",
     photo: "/Maru Campos.png",
     fullImage: "/Maru.png",
     votes: 493235,
@@ -34,7 +44,8 @@ export const candidates: Candidate[] = [
   {
     id: 2,
     name: "Juan Carlos Loera De La Rosa",
-    party: "Morena / PT",
+    party: "Morena",
+    partyKey: "morena",
     photo: "/Juan Carlos Loera.jpeg",
     fullImage: "/juan.png",
     votes: 320400,
@@ -49,6 +60,7 @@ export const candidates: Candidate[] = [
     id: 3,
     name: "Jorge Alfredo Lozoya Santillán",
     party: "Movimiento Ciudadano",
+    partyKey: "movimientoCiudadano",
     photo: "/Alfredo Lozoya.jpeg",
     fullImage: "/caballo.png",
     votes: 240100,
@@ -63,6 +75,7 @@ export const candidates: Candidate[] = [
     id: 4,
     name: "Graciela Ortiz Gonzalez",
     party: "PRI",
+    partyKey: "pri",
     photo: "/Graciela Ortiz.jpeg",
     fullImage: "/chela.png",
     votes: 177850,
@@ -77,6 +90,7 @@ export const candidates: Candidate[] = [
     id: 5,
     name: "Brenda Francisca Rios Prieto ",
     party: "Verde",
+    partyKey: "verde",
     photo: "/Brenda Rios.jpeg",
     fullImage: "/brenda.png",
     votes: 84000,
